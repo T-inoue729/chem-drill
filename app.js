@@ -5,7 +5,7 @@ const setLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const uniq=a=>[...new Set(a)];
 const SUBJ={kiso:'化学基礎',chem:'化学'};
-const DR={know:{name:'基本知識・用語',desc:'意味・法則・しくみを4択で',ic:'知'},fact:{name:'暗記（性質・色・反応）',desc:'色・におい・製法・分類など',ic:'暗'},calc:{name:'計算',desc:'数値は毎回かわる',ic:'計'}};
+const DR={know:{name:'基本知識・用語',desc:'意味・法則・しくみを4択で',ic:'知'},fact:{name:'暗記（性質・色・反応）',desc:'色・におい・製法・分類など',ic:'暗'},calc:{name:'計算',desc:'数値は毎回かわる',ic:'計'},graph:{name:'グラフ・図の読み取り',desc:'滴定曲線・溶解度曲線・エネルギー図など',ic:'図'},dist:{name:'見分け・判別',desc:'試薬と反応で、物質を見分ける',ic:'別'}};
 /* ===== 問題リストを作る ===== */
 const Q=[];
 K.forEach((r,i)=>Q.push({id:'k'+i,subj:r[0],unit:r[1],drill:'know',make:()=>({p:r[2],a:r[3],d:shuf(r[4]).slice(0,3),why:r[5]})}));
@@ -23,7 +23,8 @@ K.forEach((r,i)=>Q.push({id:'k'+i,subj:r[0],unit:r[1],drill:'know',make:()=>({p:
   });
  });
 })();
-CALC.forEach(g=>Q.push({id:g.id,subj:g.subj,unit:g.unit,drill:'calc',make:()=>{const q=g.fn();return {...q,p:q.p.replace(/\n/g,'<br>')}}}));
+CALC.forEach(g=>Q.push({id:g.id,subj:g.subj,unit:g.unit,drill:g.drill||'calc',make:()=>{const q=g.fn();return {...q,p:q.p.replace(/\n/g,'<br>')}}}));
+DQ.forEach(q=>Q.push({...q,drill:'dist'}));
 let P=LS(KEY,{});
 let subj=LS(SKEY,'kiso');if(!SUBJ[subj])subj='kiso';
 let unit='';

@@ -70,3 +70,15 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-size:13px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .qtext{white-space:normal}
+.gr{display:block;width:100%;max-width:400px;height:auto;margin:12px auto 0}
+.gr .gf{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.gr .gg{stroke:var(--line);stroke-width:1}
+.gr text{fill:var(--ink);font-size:11px;font-family:inherit}
+.gr .gm{fill:var(--muted)}
+.gr .s1,.gr .s2,.gr .s3{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.gr .s1{stroke:var(--acc)}.gr .s2{stroke:var(--red)}.gr .s3{stroke:var(--green)}
+.gr .d{stroke-dasharray:6 4}
+.gr .dot1{fill:var(--acc)}.gr .dot2{fill:var(--red)}.gr .dot3{fill:var(--green)}
+.gr .ref{stroke:var(--muted);stroke-dasharray:3 3;fill:none}
+.gr .t1{fill:var(--acc);font-weight:700;font-size:13px}.gr .t2{fill:var(--red);font-weight:700;font-size:13px}.gr .t3{fill:var(--green);font-weight:700;font-size:13px}
+.gr .big12{font-size:14px;font-weight:700}

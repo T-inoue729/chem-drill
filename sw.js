@@ -1,6 +1,6 @@
 // ネット優先（更新がすぐ届く）。取得できないときだけキャッシュを使う。
-const C='chem-drill-v3';
-const FILES=['./','index.html','style.css','calc.js','calc2.js','data_kiso.js','data_chem.js','data_org1.js','data_org2.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-32.png'];
+const C='chem-drill-v4';
+const FILES=['./','index.html','style.css','calc.js','calc2.js','graph.js','dist.js','data_kiso.js','data_chem.js','data_org1.js','data_org2.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
