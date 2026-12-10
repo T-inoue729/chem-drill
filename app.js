@@ -43,6 +43,8 @@ function home(){
  <div class="seg">${Object.keys(SUBJ).map(k=>`<button data-s="${k}" aria-pressed="${k===subj}">${SUBJ[k]}</button>`).join('')}</div>
  <h2>範囲をえらぶ</h2><div class="chips"><button class="chip" data-u="" aria-pressed="${unit===''}">全範囲</button>${us.map(u=>`<button class="chip" data-u="${u}" aria-pressed="${unit===u}">${u}</button>`).join('')}</div>
  <div class="row2"><button class="big" data-go="all">ぜんぶ混ぜて10問</button><button class="big ghost" data-go="wrong" ${wr?'':'disabled'}>${wr?`復習する<small>まちがえた問題 あと${wr}問（最大10問）</small>`:`復習する<small>復習する問題はありません</small>`}</button></div>
+
+ <h2>模擬テスト</h2><div class="card mockc"><span class="ic">模</span><span class="tx"><b>共通テスト形式 模擬10問</b><small>各ドリルから 2問ずつ。時間を計って解き、終わってから採点します</small><span class="chips" style="margin-top:8px">${[10,15,20].map(m=>`<button class="chip" data-mm="${m}" aria-pressed="${m===mockMin}">${m}分</button>`).join('')}</span><button class="big" id="mgo" style="margin-top:8px">スタート</button>${(()=>{const H=LS('chem-drill-mock',[]).filter(h=>h.s===subj).slice(-3).reverse();return H.length?`<span class="n">最近：${H.map(h=>`${h.d} ${h.sc}/${h.n}（${fmtTime(h.sec)}）`).join('　')}</span>`:''})()}</span></div>
  <h2>ドリルをえらぶ</h2><div class="grid">${Object.keys(DR).map(t=>{const qs=pool(t),s=stat(qs);
   return `<button class="card" data-go="${t}" ${qs.length?'':'disabled'}><span class="ic">${DR[t].ic}</span><span class="tx"><b>${DR[t].name}</b><small>${DR[t].desc}</small>
   <span class="n">${s.m} / ${s.n} 習得</span><span class="bar"><i style="width:${s.n?s.m/s.n*100:0}%"></i></span></span></button>`}).join('')}</div>
@@ -52,7 +54,67 @@ function home(){
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{subj=b.dataset.s;unit='';setLS(SKEY,subj);home()});
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;home()});
+ document.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{mockMin=+b.dataset.mm;setLS('chem-drill-mockmin',mockMin);home()});
+ $('mgo').onclick=mockStart;
  backup();
+}
+/* ===== 模擬テスト（10問・時間つき） ===== */
+let mockMin=+LS('chem-drill-mockmin',15);if(![10,15,20].includes(mockMin))mockMin=15;
+let mk=null;
+const fmtTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function mockPick(){
+ const pick10=[];const types=['know','fact','calc','graph','dist'];
+ const base=sq().filter(q=>!unit||q.unit===unit);
+ const used=new Set();
+ types.forEach(t=>{shuf(base.filter(q=>q.drill===t)).slice(0,2).forEach(q=>{pick10.push(q);used.add(q.id)})});
+ shuf(base.filter(q=>!used.has(q.id))).slice(0,Math.max(0,10-pick10.length)).forEach(q=>pick10.push(q));
+ return shuf(pick10).slice(0,10);
+}
+function mockStart(){
+ const qs=mockPick();if(qs.length<2)return;
+ mk={qs:qs.map(q=>{const m=q.make();return {q,m,opts:shuf([m.a,...m.d]),ans:-1}}),i:0,min:mockMin,t0:Date.now(),end:Date.now()+mockMin*60000,done:false};
+ clearInterval(mk.timer);mk.timer=setInterval(mtick,1000);mshow();
+}
+function mtick(){
+ if(!mk||mk.done)return;const left=Math.max(0,Math.ceil((mk.end-Date.now())/1000));
+ const el=$('mt');if(el){el.textContent='残り '+fmtTime(left);el.classList.toggle('low',left<=60)}
+ if(left<=0)mfinish(true);
+}
+function mshow(){
+ const c=mk.qs[mk.i],n=mk.qs.length;
+ $('app').innerHTML=`<div class="qh"><button class="back" id="mq">◀ やめる</button><span class="mtime" id="mt"></span><span class="tag">${mk.i+1} / ${n}</span></div>
+ <div class="mdots">${mk.qs.map((x,j)=>`<button class="md${j===mk.i?' cur':''}${x.ans>=0?' done':''}" data-j="${j}" aria-label="${j+1}問目">${j+1}</button>`).join('')}</div>
+ <div class="qbox"><div class="qtext">${c.m.p}</div></div>
+ <div class="opts">${c.opts.map((o,k)=>`<button class="opt${c.ans===k?' sel':''}" data-k="${k}">${o}</button>`).join('')}</div>
+ <div class="row2"><button class="big ghost" id="mp" ${mk.i?'':'disabled'}>◀ 前へ</button>${mk.i<n-1?'<button class="big" id="mn">次へ ▶</button>':'<button class="big" id="mf">終了して採点</button>'}</div>
+ ${mk.i<n-1?'<div class="row2"><button class="big ghost" id="mf2">ここで終了して採点</button></div>':''}
+ <p class="sub">答えは選びなおせます。上の番号で、ほかの問題に移れます。</p>`;
+ mtick();
+ $('mq').onclick=()=>{if(confirm('やめると、この模擬テストの結果は保存されません。ホームに戻りますか？')){clearInterval(mk.timer);mk=null;home()}};
+ document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{mk.i=+b.dataset.j;mshow();window.scrollTo(0,0)});
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{c.ans=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('.md')[mk.i].classList.add('done')});
+ if($('mp'))$('mp').onclick=()=>{mk.i--;mshow();window.scrollTo(0,0)};
+ if($('mn'))$('mn').onclick=()=>{mk.i++;mshow();window.scrollTo(0,0)};
+ const fin=()=>{const un=mk.qs.filter(x=>x.ans<0).length;if(!un||confirm(`まだ答えていない問題が ${un} 問あります。採点しますか？`))mfinish(false)};
+ if($('mf'))$('mf').onclick=fin;if($('mf2'))$('mf2').onclick=fin;
+}
+function mfinish(timeup){
+ if(!mk||mk.done)return;mk.done=true;clearInterval(mk.timer);
+ const used=Math.min(mk.min*60,Math.round((Date.now()-mk.t0)/1000));const n=mk.qs.length;
+ let sc=0;const byU={};
+ mk.qs.forEach(x=>{const ok=x.ans>=0&&x.opts[x.ans]===x.m.a;x.ok=ok;if(ok)sc++;
+  (byU[x.q.unit]=byU[x.q.unit]||{n:0,ok:0}).n++;if(ok)byU[x.q.unit].ok++;
+  if(x.ans>=0){const p=P[x.q.id]||{s:0,n:0,w:0};p.n++;if(ok){p.s++;p.last='ok'}else{p.s=0;p.w++;p.last='ng'}P[x.q.id]=p}});
+ setLS(KEY,P);
+ const H=LS('chem-drill-mock',[]);const d=new Date();H.push({d:`${d.getMonth()+1}/${d.getDate()}`,s:subj,sc,n,sec:used});setLS('chem-drill-mock',H.slice(-20));
+ const miss=mk.qs.filter(x=>!x.ok);
+ $('app').innerHTML=`<h1 class="rt">模擬テスト　${sc} / ${n}</h1>
+ <div class="bar lg"><i style="width:${sc/n*100}%"></i></div>
+ <p class="sub"><b>${Math.round(sc*100/n)}点</b>｜所要時間 ${fmtTime(used)}（制限 ${mk.min}分）${timeup?'｜時間切れで終了しました':''}</p>
+ <h2>単元ごとの結果</h2><div class="rule">${Object.entries(byU).map(([u,v])=>`<div>${u}：<b>${v.ok} / ${v.n}</b></div>`).join('')}</div>
+ ${miss.length?`<h2>まちがい・未回答の問題</h2>${miss.map(x=>`<div class="miss"><div class="qtext">${x.m.p}</div><div class="fb ng"><div>${x.ans<0?'<b>未回答</b>':'あなたの答え：'+x.opts[x.ans]}<br>正解：<b>${x.m.a}</b><br>${x.m.why}</div></div></div>`).join('')}`:'<p class="sub">全問正解！すばらしい。</p>'}
+ <div class="row2"><button class="big" id="again">もう一度（新しい10問）</button><button class="big ghost" id="hm">ホーム</button></div>`;
+ $('again').onclick=mockStart;$('hm').onclick=()=>{mk=null;home()};window.scrollTo(0,0);
 }
 let run=null;
 function start(t){

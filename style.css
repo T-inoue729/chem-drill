@@ -82,3 +82,12 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .gr .ref{stroke:var(--muted);stroke-dasharray:3 3;fill:none}
 .gr .t1{fill:var(--acc);font-weight:700;font-size:13px}.gr .t2{fill:var(--red);font-weight:700;font-size:13px}.gr .t3{fill:var(--green);font-weight:700;font-size:13px}
 .gr .big12{font-size:14px;font-weight:700}
+.opt.sel{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+.mdots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.md{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.md.done{background:var(--acc-soft);border-color:var(--acc)}
+.md.cur{outline:2.5px solid var(--ink);outline-offset:1px}
+.mtime{font-weight:900;font-size:19px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mtime.low{color:var(--red)}
+.mockc{cursor:default;display:flex}
+.mockc .big{width:100%;flex:none}
