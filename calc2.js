@@ -167,7 +167,7 @@ const AAS=[['グリシン',75],['アラニン',89],['セリン',105],['バリン
 G('o6','chem','天然高分子（糖・アミノ酸）','ペプチドの分子量',()=>{
   const k=pick([2,3]);let s=[];while(s.length<k){const a=pick(AAS);if(!s.includes(a))s.push(a)}
   const sum=s.reduce((t,a)=>t+a[1],0);const M=sum-18*(k-1);
-  const r=mkNum(M,[sum,sum-18*k,sum-18*(k===2?2:1)]);
+  const r=mkNum(M,[sum,sum-18*k,sum-18*(k+1)]);
   return {p:`${s.map(a=>a[0]+'（分子量 '+a[1]+'）').join('、')}が 1 分子ずつ縮合してできた${k===2?'ジ':'ト リ'.replace(' ','')}ペプチドの分子量はいくらか。（H₂O＝18）`,...r,why:`アミノ酸 ${k} 分子の分子量の和 ＝ ${sum}。ペプチド結合が ${k-1} か所できるので、水が ${k-1} 分子とれる。${sum}−18×${k-1} ＝ <b>${M}</b>`};
 });
 G('o7','chem','天然高分子（糖・アミノ酸）','糖の加水分解・発酵',()=>{

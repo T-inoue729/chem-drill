@@ -32,7 +32,7 @@ const mastered=id=>(P[id]?.s||0)>=2;
 const stat=qs=>({n:qs.length,m:qs.filter(q=>mastered(q.id)).length});
 const sq=()=>Q.filter(q=>q.subj===subj);
 const unitsOf=()=>uniq(sq().map(q=>q.unit));
-const pool=(t)=>{let a=sq();if(t==='wrong')return a.filter(q=>P[q.id]?.last==='ng');if(unit)a=a.filter(q=>q.unit===unit);return t==='all'?a:a.filter(q=>q.drill===t)};
+const pool=(t)=>{let a=sq();if(unit)a=a.filter(q=>q.unit===unit);if(t==='wrong')return a.filter(q=>P[q.id]?.last==='ng');return t==='all'?a:a.filter(q=>q.drill===t)};
 /* ===== 画面 ===== */
 function home(){
  const all=stat(sq()),wr=pool('wrong').length,us=unitsOf();
@@ -119,7 +119,8 @@ function mfinish(timeup){
 let run=null;
 function start(t){
  const pl=pool(t);if(!pl.length)return;
- const ng=shuf(pl.filter(q=>!mastered(q.id))),ok=shuf(pl.filter(q=>mastered(q.id)));
+ const wsh=a=>a.map(q=>({q,k:Math.pow(Math.random(),1/(1+Math.min((P[q.id]&&P[q.id].w)||0,5)))})).sort((x,y)=>y.k-x.k).map(x=>x.q); /* まちがい回数が多い問題ほど先に出やすい（最大で6倍） */
+ const ng=wsh(pl.filter(q=>!mastered(q.id))),ok=shuf(pl.filter(q=>mastered(q.id)));
  run={t,qs:[...ng,...ok].slice(0,10),i:0,sc:0,miss:[]};show();
 }
 function show(){

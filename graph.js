@@ -142,12 +142,12 @@ GR('g6c','chem','気体','直線の延長と絶対零度',()=>{
  return {p:`次のグラフは、一定圧力のもとでの理想気体の体積 V と温度 t の関係で、実線は測定値、破線は直線を延長したものである。体積が 0 になる温度は、およそ何 ℃ か。`+plot({xr:[-300,100],yr:[0,1000],xt:100,xl:'温度 t (℃)',yl:'体積 V',ylab:99,series:[{pts:[[-273,0],[-60,s*213]],cls:'s1',dash:true},{pts:[[-60,s*213],[100,s*373]],cls:'s1'}],alt:'V-Tグラフ'}),a,d:['−100 ℃','0 ℃','−373 ℃'],why:`V ＝ nRT/P で、V は絶対温度 T（＝ t＋273）に比例する。V＝0 になるのは T＝0 K、つまり t＝<b>−273 ℃</b>`};
 });
 GR('g6d','chem','気体','実在気体のずれ',()=>{
- const Z={'H₂':P=>1+0.0004*P+3e-7*P*P,'N₂':P=>1-0.0004*P+4.5e-6*P*P,'CH₄':P=>1-0.0033*P+1.0e-5*P*P};
+ const Z={'H₂':P=>1+0.0004*P+3e-7*P*P,'N₂':P=>1-0.0006*P+2e-6*P*P,'CH₄':P=>1-0.0033*P+1.0e-5*P*P};
  const names=shuf(Object.keys(Z));const L=['A','B','C'];const t=pick(['H₂','CH₄']);
  const series=names.map((n,i)=>{const pts=[];for(let P=0;P<=400;P+=20)pts.push([P,Z[n](P)]);return {pts,cls:['s1','s2','s3'][i],dash:i===1,label:{t:L[i],x:408,y:Z[n](400)-0.02,a:'start'}}});
  const ord=series.map((a,i)=>i).sort((a,b)=>series[a].label.y-series[b].label.y);for(let k=1;k<3;k++){const lo=series[ord[k-1]].label,hi=series[ord[k]].label;if(hi.y-lo.y<0.1)hi.y=lo.y+0.1}
  const ans=L[names.indexOf(t)];
- return {p:`次のグラフは、0 ℃ で、水素 H₂・窒素 N₂・メタン CH₄ の 1 mol について、圧力 P と PV/RT の関係を表したものである。細い点線（PV/RT＝1）は理想気体を表す。${t} にあたる曲線は A、B、C のどれか。`+plot({xr:[0,400],yr:[0.6,1.8],xt:100,yt:0.2,xl:'圧力 P (atm)',yl:'PV/RT',fy:v=>v.toFixed(1),H:260,R:34,hl:[1.0],series,alt:'実在気体'}),...mkStr(ans,L.filter(x=>x!==ans),['どれにもあてはまらない']),why:`H₂ は分子間力がきわめて小さく、圧力が高いと分子の体積の影響で、PV/RT が 1 より大きくなり続ける。CH₄ は分子間力が大きく、中圧で 1 より大きく下がる。N₂ はその中間。答えは <b>${ans}</b>`};
+ return {p:`次のグラフは、0 ℃ で、水素 H₂・窒素 N₂・メタン CH₄ の 1 mol について、圧力 P と PV/RT の関係を表したものである。細い点線（PV/RT＝1）は理想気体を表す。${t} にあたる曲線は A、B、C のどれか。`+plot({xr:[0,400],yr:[0.6,1.8],xt:100,yt:0.2,xl:'圧力 P (atm)',yl:'PV/RT',fy:v=>v.toFixed(1),H:260,R:34,hl:[1.0],series,alt:'実在気体'}),...mkStr(ans,L.filter(x=>x!==ans),['どれにもあてはまらない']),why:`H₂ は分子間力がきわめて小さく、圧力が高いと分子の体積の影響で、PV/RT が 1 より大きくなり続ける。CH₄ は分子間力が大きく、中圧で 1 より大きく下がる（最も深い谷）。N₂ は浅い谷をつくってから 1 を超える。H₂ は 1 を下回らない。答えは <b>${ans}</b>`};
 });
 /* ---- 状態図 ---- */
 function phasePlot(kind,labels,mark){

@@ -112,7 +112,7 @@ G('c13','kiso','酸化還元反応','酸化数',()=>{
   const t=pick(OXN);const d=[];[t[2]*-1,t[2]-1,t[2]+1,t[2]-2,t[2]+2,0].forEach(x=>{if(x!==t[2]&&!d.includes(x)&&d.length<3)d.push(x)});
   return {p:`${t[1]} 中の ${t[0]} の酸化数はいくらか。`,a:sgn(t[2]),d:d.map(sgn),why:`単体は0、化合物中の H は＋1、O は−2（過酸化物は−1）、全体の和は化合物なら0、イオンならその電荷。これから ${t[0]} は <b>${sgn(t[2])}</b>`};
 });
-G('c14','kiso','酸化還元反応','酸化還元滴定',()=>{
+G('c14','chem','電池・電気分解','酸化還元滴定',()=>{
   const R=pick([['シュウ酸 (COOH)₂',2],['過酸化水素 H₂O₂',2],['硫酸鉄(II) FeSO₄',1]]);
   const c1=pick([0.020,0.040,0.010]),V1=pick([10,20]),c2=pick([0.050,0.10,0.20,0.25]);const V=5*c1*V1/(R[1]*c2);
   const r=mkNum(V,[c1*V1/(c2),5*c1*V1/c2,R[1]*c1*V1/(5*c2)],' mL');
@@ -163,8 +163,8 @@ G('d8','chem','熱とエネルギー','ヘスの法則',()=>{
     const r=mkNum(x,[A+B,B-A,A*2-B]);
     return {p:`C(黒鉛) ＋ O₂ → CO₂　ΔH＝−${A} kJ\nCO ＋ ½O₂ → CO₂　ΔH＝−${B} kJ\nこのとき C(黒鉛) ＋ ½O₂ → CO の反応熱 ΔH は何 kJ か。`,a:'−'+r.a+' kJ',d:r.d.map(t=>(t.startsWith('-')?t:'−'+t)+' kJ').map(s=>s.replace('--','−')),why:`（第1式）−（第2式）：ΔH ＝ −${A} −(−${B}) ＝ <b>−${x} kJ</b>`};}
   const x=rnd(70,90),y=rnd(390,400),z=rnd(280,290);const H=-y-2*z+x;
-  const ans='−'+(-H)+' kJ';const ws=[-y-2*z-x,-y-z+x,y+2*z-x].map(v=>(v<0?'−'+(-v):'+'+v)+' kJ');
-  return {p:`生成熱は CH₄(気) ${x} kJ/mol、CO₂(気) ${y} kJ/mol、H₂O(液) ${z} kJ/mol である。\nCH₄ ＋ 2O₂ → CO₂ ＋ 2H₂O(液) の反応熱 ΔH は何 kJ か。`,a:ans,d:ws.filter(w=>w!==ans).slice(0,3),why:`ΔH ＝（生成物の生成熱の和）−（反応物の生成熱の和）＝ −(${y}＋2×${z}) ＋ ${x} ＝ <b>${H} kJ</b>`.replace('-','−')};
+  const fm=v=>(v<0?'−'+(-v):'＋'+v)+' kJ';const ans=fm(H);const ws=[-y-2*z-x,-y-z+x,y+2*z-x,y+2*z+x].map(fm);
+  return {p:`標準生成エンタルピー（kJ/mol）は CH₄(気) −${x}、CO₂(気) −${y}、H₂O(液) −${z} である。\nCH₄ ＋ 2O₂ → CO₂ ＋ 2H₂O(液) のエンタルピー変化 ΔH は何 kJ か。`,a:ans,d:ws.filter(w=>w!==ans).slice(0,3),why:`ΔH ＝（生成物の生成エンタルピーの和）−（反応物の生成エンタルピーの和）＝ {(−${y})＋2×(−${z})} − (−${x}) ＝ <b>${fm(H).replace('＋','+')}</b>（単体 O₂ は 0）`.replace('{','(').replace('}',')')};
 });
 G('d9','chem','熱とエネルギー','中和熱・熱量',()=>{
   const dT=pick([3.0,5.0,6.5,4.0,7.0]);const q=4.2*100*dT/1000;const n=0.050;const Hn=q/n;
